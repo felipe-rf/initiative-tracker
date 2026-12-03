@@ -1,0 +1,44 @@
+name: Website health check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_run:
+    workflows:
+      - Deploy React app to GitHub Pages
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    name: Check published website
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch published page
+        run: |
+          curl --fail --silent --show-error --location \
+            --retry 3 --retry-all-errors --max-time 30 \
+            https://felipe-rf.github.io/initiative-tracker/ \
+            --output "$RUNNER_TEMP/initiative-tracker.html"
+
+      - name: Verify expected page content
+        run: |
+          grep -Fq '<title>5e Initative Tracker</title>' "$RUNNER_TEMP/initiative-tracker.html"
+          grep -Fq '<div id="root"></div>' "$RUNNER_TEMP/initiative-tracker.html"
+
+      - name: Verify application bundle is available
+        run: |
+          bundle_path="$(sed -n 's/.*src="\([^"]*\.js[^"]*\)".*/\1/p' "$RUNNER_TEMP/initiative-tracker.html" | head -n 1)"
+          test -n "$bundle_path"
+          curl --fail --silent --show-error --location \
+            --retry 3 --retry-all-errors --max-time 30 \
+            "https://felipe-rf.github.io${bundle_path}" \
+            --output "$RUNNER_TEMP/initiative-tracker.js"
+          test -s "$RUNNER_TEMP/initiative-tracker.js"

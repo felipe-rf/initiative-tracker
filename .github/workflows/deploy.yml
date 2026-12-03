@@ -41,8 +41,36 @@ jobs:
         with:
           path: ./dist
 
+  codeql:
+    name: CodeQL security gate
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - name: Analyze with CodeQL
+        id: analyze
+        uses: github/codeql-action/analyze@v3
+        with:
+          output: ${{ runner.temp }}/codeql-results
+
+      - name: Block deployment when CodeQL reports findings
+        run: node .github/scripts/check-codeql-results.mjs "${{ steps.analyze.outputs.sarif-output }}"
+
   deploy:
-    needs: build
+    needs:
+      - build
+      - codeql
     runs-on: ubuntu-latest
     permissions:
       pages: write

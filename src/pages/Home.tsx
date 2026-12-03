@@ -7,6 +7,10 @@ import HealForm from "../components/HealForm";
 import DamageForm from "../components/DamageForm";
 import CharacterCard from "../components/CharacterCard";
 import { AnimatePresence, motion } from "framer-motion";
+import {
+  applyDamage,
+  sortCharactersByInitiative,
+} from "../utils/characters";
 
 const STORAGE_KEY = "initiative-tracker-characters";
 
@@ -65,9 +69,7 @@ export default function Home() {
   const [damageOpen, setDamageOpen] = React.useState(false);
 
   const sortCharacters = () => {
-    setCharacters((prev) =>
-      [...prev].sort((a, b) => b.initiative - a.initiative)
-    );
+    setCharacters(sortCharactersByInitiative);
   };
 
   const handleDelete = (id: number) => {
@@ -118,31 +120,9 @@ export default function Home() {
     setDamageOpen(true);
   };
   const calculateDamage = (character: Character, amount: number) => {
-    let tempHp = character.tempHp;
-    let currentHp = character.currentHp;
-    let damageLeft = amount;
-
-    if (tempHp > 0) {
-      if (tempHp >= damageLeft) {
-        tempHp -= damageLeft;
-        damageLeft = 0;
-      } else {
-        damageLeft -= tempHp;
-        tempHp = 0;
-      }
-    }
-    currentHp = Math.max(currentHp - damageLeft, 0);
-
     setCharacters((prev) =>
       prev.map((char) =>
-        char.id === character.id
-          ? {
-              ...char,
-              tempHp,
-              currentHp,
-              dead: currentHp <= 0 ? true : char.dead,
-            }
-          : char
+        char.id === character.id ? applyDamage(char, amount) : char
       )
     );
   };

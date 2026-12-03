@@ -30,7 +30,17 @@ export default function CharacterForm({
 }: CharacterFormProps) {
   const handleDuplicate = () => {
     if (onDuplicate && character) {
-      const { id, ...rest } = character;
+      const rest: Omit<Character, "id"> = {
+        name: character.name,
+        maxHp: character.maxHp,
+        currentHp: character.currentHp,
+        tempHp: character.tempHp,
+        ac: character.ac,
+        initiative: character.initiative,
+        link: character.link,
+        dead: character.dead,
+        color: character.color,
+      };
       onDuplicate(rest);
       handleClose();
     }

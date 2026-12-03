@@ -2,9 +2,10 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 const resultsDirectory = process.argv[2];
+const dismissedAlertsFile = process.argv[3];
 
-if (!resultsDirectory) {
-  throw new Error("Provide the SARIF results directory.");
+if (!resultsDirectory || !dismissedAlertsFile) {
+  throw new Error("Provide the SARIF results directory and dismissed alerts file.");
 }
 
 async function findSarifFiles(directory) {
@@ -28,7 +29,14 @@ if (sarifFiles.length === 0) {
   throw new Error(`CodeQL produced no SARIF files in ${resultsDirectory}.`);
 }
 
+const dismissedAlertsContent = await readFile(dismissedAlertsFile, "utf8");
+const dismissedAlerts = dismissedAlertsContent
+  .split("\n")
+  .filter(Boolean)
+  .map((line) => JSON.parse(line));
+
 const findings = [];
+const ignoredFindings = [];
 for (const file of sarifFiles) {
   const report = JSON.parse(await readFile(file, "utf8"));
   if (!Array.isArray(report.runs)) {
@@ -40,11 +48,28 @@ for (const file of sarifFiles) {
       const location = result.locations?.[0]?.physicalLocation;
       const artifact = location?.artifactLocation?.uri ?? "unknown file";
       const line = location?.region?.startLine;
-      findings.push(
-        `${result.ruleId ?? "unknown rule"} at ${artifact}${line ? `:${line}` : ""}`,
+      const ruleId = result.ruleId ?? "unknown rule";
+      const description = `${ruleId} at ${artifact}${line ? `:${line}` : ""}`;
+      const wasDismissed = dismissedAlerts.some(
+        (alert) =>
+          alert.ruleId === ruleId &&
+          alert.path === artifact &&
+          alert.startLine === line,
       );
+
+      if (wasDismissed) {
+        ignoredFindings.push(description);
+      } else {
+        findings.push(description);
+      }
     }
   }
+}
+
+if (ignoredFindings.length > 0) {
+  console.log(
+    `Ignoring ${ignoredFindings.length} dismissed CodeQL issue(s):\n- ${ignoredFindings.join("\n- ")}`,
+  );
 }
 
 if (findings.length > 0) {

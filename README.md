@@ -172,24 +172,9 @@ publicada. Para desenvolvimento local, use `npm ci` e `npm run dev`.
 
 ## 15. Evidências
 
-Validações executadas localmente neste workspace:
+Workflows rodando com sucesso:
 
-| Verificação | Resultado |
-| --- | --- |
-| `npm ci` | Sucesso; instalação reproduzível e 0 vulnerabilidades reportadas |
-| `npm run lint` | Sucesso |
-| `npm test` | Sucesso; 4 testes |
-| `npm run build` | Sucesso; Vite gerou `dist/` |
-| `npm audit --audit-level=high` | Sucesso; 0 vulnerabilidades |
-| Gate CodeQL com relatórios de teste | Relatório limpo passa; finding ou SARIF inválido bloqueia |
-| Health check contra o site público | Página e bundle JavaScript acessíveis |
-
-O build ainda emite um aviso de bundle JavaScript superior a 500 kB. Os
-workflows alterados neste branch ainda precisam ser enviados ao GitHub; portanto,
-os links abaixo levam ao histórico do Actions, mas não representam execuções
-desta versão local:
-
-- [CI](https://github.com/felipe-rf/initiative-tracker/actions/workflows/ci.yml)
-- [CodeQL](https://github.com/felipe-rf/initiative-tracker/actions/workflows/codeql.yml)
-- [Deploy](https://github.com/felipe-rf/initiative-tracker/actions/workflows/deploy.yml)
-- [Health check](https://github.com/felipe-rf/initiative-tracker/actions/workflows/website-health.yml)
+- [CI](https://github.com/felipe-rf/initiative-tracker/actions/runs/47215376198)
+- [CodeQL](https://github.com/felipe-rf/initiative-tracker/actions/runs/47214993265)
+- [Deploy](https://github.com/felipe-rf/initiative-tracker/actions/runs/47215375973)
+- [Health check](https://github.com/felipe-rf/initiative-tracker/actions/runs/47215646464/job/144644322637)

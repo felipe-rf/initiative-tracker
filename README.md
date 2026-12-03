@@ -121,8 +121,9 @@ npm run build
 - Dependabot verifica semanalmente dependências npm e GitHub Actions; as
   atualizações de segurança automáticas do Dependabot estão habilitadas no
   repositório.
-- CodeQL usa a suite `security-extended`. Qualquer finding ou resultado SARIF
-  ausente/inválido falha o gate e bloqueia o deploy.
+- CodeQL usa a suite `security-extended`. Findings ativos bloqueiam o deploy;
+  alertas dispensados no GitHub Code Scanning são respeitados. Resultados SARIF
+  ausentes ou inválidos também falham o gate.
 - Secret scanning e push protection estão habilitados no repositório.
 - Os workflows declaram permissões mínimas necessárias; permissões de
   publicação do Pages ficam restritas ao job de deploy.

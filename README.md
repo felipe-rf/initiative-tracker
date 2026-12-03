@@ -1,3 +1,6 @@
+Aluno: Felipe Rodrigo Ferreira
+RA: 2580519
+
 # Rastreador de Iniciativa para D&D 5e
 
 Aplicação web para organizar o combate em sessões de Dungeons & Dragons 5ª
